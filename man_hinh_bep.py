@@ -11,11 +11,9 @@ SCREEN_SIZE = 6
 
 class Board:
     """Có sẵn. Màn hình bếp: orders là deque(maxlen=SCREEN_SIZE), issued là số đơn đã cấp mã."""
-
     def __init__(self):
         self.orders = deque(maxlen=SCREEN_SIZE)
         self.issued = 0
-
 
 def add_order(board, text):
     """Thêm đơn mới (món 1 đến 40 ký tự, bỏ khoảng trắng hai đầu; sai báo ValueError("Tên món phải có từ 1 đến 40 ký tự")).
@@ -23,18 +21,14 @@ def add_order(board, text):
     mon = text.strip()
     if len(mon) < 1 or len(mon) > 40:
         raise ValueError("Tên món phải có từ 1 đến 40 ký tự")
-
-    # Khi đã đủ 6 đơn, lưu lại đơn đầu tiên trước khi deque tự bỏ nó.
     don_cu = None
     if len(board.orders) == SCREEN_SIZE:
         don_cu = board.orders[0]
-
     board.issued += 1
     ma = f"JB{board.issued:03d}"
     don_moi = (ma, mon)
     board.orders.append(don_moi)
     return don_moi, don_cu
-
 
 def make_board():
     """Có sẵn. Màn hình mẫu 5 đơn."""
@@ -52,7 +46,6 @@ def finish(board, text):
         if don[0] == ma:
             board.orders.remove(don)
             return don
-
     raise ValueError(f"Đơn {ma} không có trên màn hình")
 
 
@@ -65,7 +58,6 @@ def keep_last_del(n, m):
         items.append(k)
     return items
 
-
 def keep_last_slice(n, m):
     """Có sẵn. Giữ n phần tử gần nhất trong list: thêm m số, mỗi lần cắt lấy n phần tử cuối."""
     items = []
@@ -74,7 +66,6 @@ def keep_last_slice(n, m):
         items = items[-n:]
     return items
 
-
 def keep_last_deque(n, m):
     """Giữ n phần tử gần nhất bằng deque(maxlen=n): thêm m số. Trả về deque."""
     items = deque(maxlen=n)
@@ -82,23 +73,18 @@ def keep_last_deque(n, m):
         items.append(k)
     return items
 
-
 def bench_window(sizes, m=20000):
     """Với từng n: đo (ms) ba hàm keep_last_* với cùng n, m. Trả về list bộ (n, ms del, ms cắt lát, ms deque)."""
     ket_qua = []
     for n in sizes:
-        # Đo từng cách với cùng n, m rồi đổi từ giây sang mili giây.
         bat_dau = timeit.default_timer()
         keep_last_del(n, m)
         tg_del = (timeit.default_timer() - bat_dau) * 1000
-
         bat_dau = timeit.default_timer()
         keep_last_slice(n, m)
         tg_cat = (timeit.default_timer() - bat_dau) * 1000
-
         bat_dau = timeit.default_timer()
         keep_last_deque(n, m)
         tg_deque = (timeit.default_timer() - bat_dau) * 1000
-
         ket_qua.append((n, tg_del, tg_cat, tg_deque))
     return ket_qua
